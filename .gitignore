@@ -4,3 +4,5 @@ out/
 .vercel/
 .superpowers/
 *.log
+*.tsbuildinfo
+next-env.d.ts
