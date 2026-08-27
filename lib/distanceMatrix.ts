@@ -20,9 +20,13 @@ export async function getDurationMatrix(
     const url = `${OSRM_BASE}/table/v1/driving/${coords}?annotations=duration`;
     const res = await fetchWithTimeout(url, TIMEOUT_MS);
     if (!res.ok) throw new Error(`OSRM ${res.status}`);
-    const data = (await res.json()) as { durations?: number[][] };
+    const data = (await res.json()) as { durations?: (number | null)[][] };
     if (!data.durations) throw new Error("OSRM: no durations");
-    return { seconds: data.durations, approximate: false };
+    // OSRM sends null for unroutable pairs; fall back rather than treat as 0.
+    if (data.durations.some((row) => row.some((v) => v == null))) {
+      throw new Error("OSRM: unroutable pair");
+    }
+    return { seconds: data.durations as number[][], approximate: false };
   } catch {
     return { seconds: haversineMatrix(points), approximate: true };
   }
