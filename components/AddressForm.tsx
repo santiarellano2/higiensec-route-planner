@@ -15,6 +15,7 @@ export function AddressForm({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (busy || disabled) return;
     const query = value.trim();
     if (!query) return;
     setBusy(true);

@@ -24,13 +24,17 @@ export function RoutePlanner() {
     const id = ++requestId.current;
     setOptimizing(true);
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(async () => {
-      try {
-        const result = await planRoute(stops);
-        if (id === requestId.current) setPlan(result);
-      } finally {
-        if (id === requestId.current) setOptimizing(false);
-      }
+    debounceRef.current = setTimeout(() => {
+      planRoute(stops)
+        .then((result) => {
+          if (id === requestId.current) setPlan(result);
+        })
+        .catch(() => {
+          // planRoute has internal fallbacks and does not reject; ignore.
+        })
+        .finally(() => {
+          if (id === requestId.current) setOptimizing(false);
+        });
     }, 300);
     return () => clearTimeout(debounceRef.current);
   }, [stops]);
