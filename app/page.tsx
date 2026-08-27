@@ -1,3 +1,5 @@
+import { RoutePlanner } from "@/components/RoutePlanner";
+
 export default function Page() {
-  return <main style={{ padding: 24 }}>Higiensec Route Planner — scaffold OK</main>;
+  return <RoutePlanner />;
 }
